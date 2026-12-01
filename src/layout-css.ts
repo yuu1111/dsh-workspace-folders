@@ -88,6 +88,9 @@ const GUIDE_LINE =
  */
 const GUIDE_OFFSET_PX = 15;
 
+// 開閉ボタンと gap の 22px をそのまま足すと、純正行の左余白が広い分だけ右へずれる。
+const WORKSPACE_ICON_OFFSET_PX = 16 + 6 + 8 - 12;
+
 /**
  * 絵文字以外のアイコンの画像
  */
@@ -267,7 +270,7 @@ export function layoutCss(layout: FolderLayout): string {
 			? "display:none !important"
 			: [
 					`order:${placement.order}`,
-					`--dsh-workspace-indent:${headingIndent(placement.depth) + (placement.depth > 0 ? 22 : 0)}px !important`,
+					`--dsh-workspace-indent:${headingIndent(placement.depth) + (placement.depth > 0 ? WORKSPACE_ICON_OFFSET_PX : 0)}px !important`,
 					guideBackground(placement.depth),
 				]
 					.filter(Boolean)

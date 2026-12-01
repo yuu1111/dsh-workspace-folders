@@ -34,15 +34,15 @@ describe("layoutCss", () => {
 		);
 		const css = layoutCss(computeLayout(state, ["a", "b"]));
 		expect(headingIndent(0)).toBe(0);
-		expect(headingIndent(1) + 22).toBe(36);
-		expect(headingIndent(2) + 22).toBe(50);
+		expect(headingIndent(1)).toBe(14);
+		expect(headingIndent(2)).toBe(28);
 		const nested = assignWorkspace(
 			createFolder(state, "child", "Child", "f"),
 			"c",
 			"child",
 		);
 		expect(layoutCss(computeLayout(nested, ["a", "c"]))).toContain(
-			"--dsh-workspace-indent:50px !important",
+			"--dsh-workspace-indent:46px !important",
 		);
 		expect(css).toContain(
 			'[data-slot="sidebar.workspaces"] [role="tree"] > :has(> [data-row-key="workspace:a"])',
@@ -50,7 +50,7 @@ describe("layoutCss", () => {
 		expect(css).toContain(
 			'[data-slot="sidebar.workspaces"] [role="tree"] > :has(> * > [data-row-key="workspace:a"])',
 		);
-		expect(css).toContain("order:2;--dsh-workspace-indent:36px !important");
+		expect(css).toContain("order:2;--dsh-workspace-indent:32px !important");
 		expect(css).toContain("display:flex;flex-direction:column");
 	});
 
