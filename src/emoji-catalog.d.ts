@@ -11,6 +11,6 @@ declare module "virtual:emoji-catalog" {
 		en: string,
 		keywords: string,
 	])[];
-	// biome-ignore lint/plugin: 仮想モジュールの宣言は既定の export でしか書けない
+	// oxlint-disable-next-line yuu1111/no-reexports -- 仮想モジュールの宣言は既定の export でしか書けない
 	export default catalog;
 }
