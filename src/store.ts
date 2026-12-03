@@ -67,6 +67,7 @@ export function createFolderStore(): FolderStore {
 			return;
 		}
 		current = { raw, state: parseState(raw) };
+		// oxlint-disable-next-line unicorn/no-useless-spread -- 通知中に購読を外して付け直すと Set を直接回す反復は付け直した listener を再訪して止まらない
 		for (const listener of [...listeners]) {
 			listener();
 		}
