@@ -179,6 +179,8 @@ div.dwf-folderMenu[data-anchor-side]{position-try-fallbacks:none;inset:auto;left
 .dwf-pickerAdd{border:1px dashed var(--dsw-alias-border-l4);color:var(--dsw-alias-label-tertiary)}
 .dwf-pickerCustomHint{margin:6px 4px 0;font-size:12px;line-height:18px;color:var(--dsw-alias-label-tertiary)}
 .dwf-pickerDrop{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:var(--dsw-alias-state-business-primary);background:color-mix(in srgb,var(--dsw-alias-bg-layer-2) 85%,transparent);border:2px dashed var(--dsw-alias-state-business-primary);border-radius:var(--dsw-radius-md);pointer-events:none}
+[data-slot="sidebar.workspaces"] [role="tree"]:has(> .dwf-row) + [aria-hidden="true"]{display:none !important}
+[data-slot="sidebar.workspaces"] [role="tree"]:has(> .dwf-row) [data-row-key]{transform:none !important}
 .dwf-customImage{display:block;object-fit:contain}
 .dwf-customTint{display:inline-block;background:currentColor;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center}
 .dwf-pickerName{flex:1;min-width:0;font-size:13px;color:var(--dsw-alias-label-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
