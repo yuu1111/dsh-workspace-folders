@@ -35,6 +35,7 @@ import {
 	type DragEvent,
 	type ReactNode,
 	useEffect,
+	useId,
 	useLayoutEffect,
 	useMemo,
 	useRef,
@@ -50,6 +51,7 @@ import {
 	strongerActivity,
 	workspaceActivities,
 } from "./activity";
+import { folderMenuPosition } from "./folder-menu-position";
 import { type Messages, messagesFor } from "./i18n";
 import { IconPicker } from "./icon-picker";
 import {
@@ -156,9 +158,12 @@ const STYLE = `
 .dwf-emoji{font-size:14px;line-height:1}
 .dwf-title{flex:1;min-width:0;font-size:13px;font-weight:600;line-height:20px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 .dwf-count{flex:none;color:var(--dsw-alias-label-tertiary);font-size:11px;line-height:16px}
-.dwf-row:hover .dwf-count,.dwf-row.dwf-menuOpen .dwf-count{display:none}
+.dwf-row:is(:hover,:focus-within,.dwf-menuOpen) .dwf-count{display:none}
 .dwf-actions{flex:none;height:20px;align-items:center;gap:15px;display:none}
-.dwf-row:hover .dwf-actions,.dwf-row.dwf-menuOpen .dwf-actions{display:inline-flex}
+.dwf-row:is(:hover,:focus-within,.dwf-menuOpen) .dwf-actions{display:inline-flex}
+@media(hover:none){.dwf-actions{display:inline-flex}}
+div.dwf-folderMenu[data-anchor-side]{position-try-fallbacks:none;inset:auto;left:var(--dwf-menu-left,12px);top:max(var(--dsh-frame-overlay-top,12px),var(--dwf-menu-top,12px))}
+.dwf-folderMenu:not([data-dwf-positioned]){visibility:hidden}
 .dwf-iconButton{border-radius:var(--dsw-radius-xs);cursor:pointer;width:16px;height:16px;color:var(--dsw-alias-label-tertiary);background:0 0;border:none;flex:none;justify-content:center;align-items:center;padding:0;display:inline-flex}
 .dwf-iconButton:hover{color:var(--dsw-alias-label-primary)}
 .dwf-headerButton{border-radius:var(--dsw-radius-sm);cursor:pointer;width:28px;height:28px;color:var(--dsw-alias-label-secondary);background:0 0;border:none;flex:none;justify-content:center;align-items:center;padding:0;display:inline-flex}
@@ -576,7 +581,41 @@ function HeadingRowView({
 	t: Messages;
 }) {
 	const [menuOpen, setMenuOpen] = useState(false);
+	const menuClass = `dwf-folderMenu-${useId()}`;
+	const menuButton = useRef<HTMLButtonElement>(null);
 	const [drop, setDrop] = useState<DropPosition | null>(null);
+	useLayoutEffect(() => {
+		const button = menuButton.current;
+		if (!menuOpen || button === null) {
+			return;
+		}
+		const menu = button.ownerDocument.getElementsByClassName(menuClass)[0];
+		if (!(menu instanceof HTMLElement)) {
+			return;
+		}
+		const viewport = button.ownerDocument.documentElement;
+		const update = () => {
+			const { left, top } = folderMenuPosition(
+				button.getBoundingClientRect(),
+				menu.getBoundingClientRect(),
+				viewport.clientWidth,
+				viewport.clientHeight,
+			);
+			menu.style.setProperty("--dwf-menu-left", `${left}px`);
+			menu.style.setProperty("--dwf-menu-top", `${top}px`);
+		};
+		update();
+		menu.setAttribute("data-dwf-positioned", "");
+		const observer = new ResizeObserver(update);
+		observer.observe(menu);
+		window.addEventListener("resize", update);
+		window.addEventListener("scroll", update, true);
+		return () => {
+			observer.disconnect();
+			window.removeEventListener("resize", update);
+			window.removeEventListener("scroll", update, true);
+		};
+	}, [menuOpen, menuClass]);
 	const accepts = (event: DragEvent) =>
 		event.dataTransfer.types.includes(FOLDER_DRAG_TYPE) ||
 		event.dataTransfer.types.includes("text/plain");
@@ -685,13 +724,16 @@ function HeadingRowView({
 						setMenuOpen(false);
 						onMenuSelect(id);
 					}}
+					listClassName={`dwf-folderMenu ${menuClass}`}
 					portal
-					closeOnPointerLeave
 					anchor={
 						<button
+							ref={menuButton}
 							type="button"
 							className="dwf-iconButton"
 							aria-label={t.folderActions(label)}
+							aria-haspopup="menu"
+							aria-expanded={menuOpen}
 							onClick={() => {
 								setMenuOpen((open) => !open);
 							}}
