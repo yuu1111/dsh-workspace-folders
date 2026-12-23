@@ -1,10 +1,10 @@
 import { describe, expect, test } from "bun:test";
-import { createFolder, EMPTY_STATE, renameFolder } from "../src/model";
+import { createFolder, EMPTY_STATE, renameFolder } from "../src/folders/model";
 import {
 	createFolderStore,
 	type HostForm,
 	type HostSection,
-} from "../src/store";
+} from "../src/folders/store";
 
 /**
  * 書き込みを手で決着させられるホストの設定

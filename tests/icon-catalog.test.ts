@@ -7,7 +7,7 @@ import {
 	normalizeQuery,
 	pushRecent,
 	typedEmoji,
-} from "../src/icon-catalog";
+} from "../src/icons/icon-catalog";
 
 describe("buildEmojiCatalog", () => {
 	const ja = [

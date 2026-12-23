@@ -19,8 +19,9 @@ import {
 	useRef,
 	useState,
 } from "react";
+import { CUSTOM_ICON_PREFIX, type CustomIcon } from "../folders/model";
+import type { Messages } from "../i18n";
 import { customIconFromFile } from "./custom-icon";
-import type { Messages } from "./i18n";
 import {
 	type EmojiRow,
 	matchesQuery,
@@ -35,7 +36,6 @@ import {
 	dshIconOf,
 	IconGlyph,
 } from "./icons";
-import { CUSTOM_ICON_PREFIX, type CustomIcon } from "./model";
 
 /**
  * 最近使ったアイコンを保存する localStorage のキー

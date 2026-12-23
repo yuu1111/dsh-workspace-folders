@@ -84,11 +84,13 @@ workspace registry or its order.
 ## Development
 
 ```sh
-bun install
+bun install --frozen-lockfile --ignore-scripts
 bun run build
-bun run check
 bun run lint
+bun run check
+bun run knip
 bun test
+npm pack --dry-run --ignore-scripts
 ```
 
 ## License

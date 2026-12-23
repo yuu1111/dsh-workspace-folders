@@ -4,17 +4,17 @@
 
 `src/index.ts` はホスト側の本体で プラグイン名 `workspace-folders` と volatile な設定 `state` だけを宣言する
 フォルダの状態はこの設定に JSON の文字列で置き プロファイルの cordis.patch.yml に残るため どの端末のブラウザからも同じに見える
-`src/store.ts` はブラウザ側の状態の置き場で `configForms.get("workspace-folders")` を正とし 書き込みはホストが受け取るまで画面の値を保つ
+`src/folders/store.ts` はブラウザ側の状態の置き場で `configForms.get("workspace-folders")` を正とし 書き込みはホストが受け取るまで画面の値を保つ
 `src/client.tsx` はブラウザ側の本体で `slots` を待ち `shell.overlay` へ何も描かない常駐部品を1つ（id `workspace-folders`）登録する
 その部品は純正のワークスペース一覧の木（`[data-slot="sidebar.workspaces"] [role="tree"]`）を MutationObserver で追い フォルダの見出し行を React ポータルで木へ差し込み 見出しの新規作成ボタンを一覧の見出しへ差し込む
-純正の要素へは属性もイベントも書き込まず 並びと字下げと折りたたみは `src/layout-css.ts` が作る CSS を1つの style タグへ入れて決める
-`src/model.ts` はフォルダの状態（`FolderState`）と操作と `computeLayout` を持つ純粋な関数だけを置く
-`src/layout-css.ts` は純正の DOM に依存するセレクタと CSS の生成を集める
+純正の要素へは属性もイベントも書き込まず 並びと字下げと折りたたみは `src/sidebar/layout-css.ts` が作る CSS を1つの style タグへ入れて決める
+`src/folders/model.ts` はフォルダの状態（`FolderState`）と操作と `computeLayout` を持つ純粋な関数だけを置く
+`src/sidebar/layout-css.ts` は純正の DOM に依存するセレクタと CSS の生成を集める
 `src/i18n.ts` は日本語と英語の文言を持ち `<html lang>` で選ぶ
-`src/icon-catalog.ts` はアイコンの値と絵文字の表と検索の純粋な関数を持つ
-`src/icons.tsx` は選べる DSH 純正のアイコンと 保存した値を描く `IconGlyph` を持つ
-`src/custom-icon.ts` は利用者が追加した画像を 64px の PNG へ縮めてアイコンにする
-`src/icon-picker.tsx` は Discord に倣ったアイコンのピッカーを持つ 絵文字の表は `build.ts` が emojibase-data から作り `virtual:emoji-catalog` としてバンドルへ埋める
+`src/icons/icon-catalog.ts` はアイコンの値と絵文字の表と検索の純粋な関数を持つ
+`src/icons/icons.tsx` は選べる DSH 純正のアイコンと 保存した値を描く `IconGlyph` を持つ
+`src/icons/custom-icon.ts` は利用者が追加した画像を 64px の PNG へ縮めてアイコンにする
+`src/icons/icon-picker.tsx` は Discord に倣ったアイコンのピッカーを持つ 絵文字の表は `build.ts` が emojibase-data から作り `virtual:emoji-catalog` としてバンドルへ埋める
 `build.ts` は Bun のバンドラで `lib/` を出力し ブラウザ側を `window.__ModuleLoader__.load({ id, factory })` のローダー形式へ包む
 `lib/` は生成物で git の管理外にあり 公開 tarball へは `prepack` が組み込む
 `README.md` と `README.ja.md` は互いの翻訳で 常に一緒に更新する
@@ -39,7 +39,7 @@
 字下げは純正が群へ渡す `--dsh-workspace-indent` を上書きして行う
 純正のワークスペース行をドラッグすると `text/plain` にワークスペース id が入るため 見出し行はそれを受けて割り当てる フォルダ行のドラッグは `application/x-dsh-workspace-folder` を使う
 新規作成ボタンは純正の一覧の見出しの最初の要素（検索の input を持つもの）へポータルで足す
-この形が変わったら `src/layout-css.ts` と `useSurface` を合わせて直す
+この形が変わったら `src/sidebar/layout-css.ts` と `useSurface` を合わせて直す
 
 ## Coding Style & Naming Conventions
 

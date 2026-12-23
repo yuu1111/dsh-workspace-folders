@@ -1,15 +1,15 @@
 import { describe, expect, test } from "bun:test";
 import {
-	folderActivities,
-	sessionActivity,
-	workspaceActivities,
-} from "../src/activity";
-import {
 	assignWorkspace,
 	createFolder,
 	EMPTY_STATE,
 	UNASSIGNED_ID,
-} from "../src/model";
+} from "../src/folders/model";
+import {
+	folderActivities,
+	sessionActivity,
+	workspaceActivities,
+} from "../src/sidebar/activity";
 
 describe("sessionActivity", () => {
 	test("応答待ちを実行中より 実行中を完了より優先する", () => {

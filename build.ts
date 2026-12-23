@@ -4,7 +4,7 @@
 
 import { readFile, rm, writeFile } from "node:fs/promises";
 import type { BunPlugin } from "bun";
-import { buildEmojiCatalog, MAX_EMOJI_VERSION } from "./src/icon-catalog";
+import { buildEmojiCatalog, MAX_EMOJI_VERSION } from "./src/icons/icon-catalog";
 
 /**
  * 配信側がモジュール名として使う値

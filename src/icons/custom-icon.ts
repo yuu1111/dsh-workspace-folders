@@ -1,5 +1,5 @@
+import type { CustomIcon } from "../folders/model";
 import { iconNameFromFile, isMonochrome } from "./icon-catalog";
-import type { CustomIcon } from "./model";
 
 /**
  * 縮めた画像の一辺 2倍の画素密度で 32px まで綺麗に出せる大きさ

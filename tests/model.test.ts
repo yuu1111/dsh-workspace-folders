@@ -19,7 +19,7 @@ import {
 	shiftFolder,
 	toggleCollapsed,
 	UNASSIGNED_ID,
-} from "../src/model";
+} from "../src/folders/model";
 
 /**
  * 「仕事 > DSH」と「趣味」の2段の木を作る

@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { folderMenuPosition } from "../src/folder-menu-position";
+import { folderMenuPosition } from "../src/sidebar/folder-menu-position";
 
 test("下端近くのメニューはボタンの右で画面内に収まる位置までだけ上げる", () => {
 	expect(

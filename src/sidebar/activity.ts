@@ -1,4 +1,4 @@
-import { type FolderState, UNASSIGNED_ID } from "./model";
+import { type FolderState, UNASSIGNED_ID } from "../folders/model";
 
 /**
  * 行の左に出す状態 弱い順に完了 進行中 応答待ち

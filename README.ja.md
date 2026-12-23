@@ -79,11 +79,13 @@ DSH のワークスペースの登録や並び順は変えません
 ## 開発
 
 ```sh
-bun install
+bun install --frozen-lockfile --ignore-scripts
 bun run build
-bun run check
 bun run lint
+bun run check
+bun run knip
 bun test
+npm pack --dry-run --ignore-scripts
 ```
 
 ## ライセンス

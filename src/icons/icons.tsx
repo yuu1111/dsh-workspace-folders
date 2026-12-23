@@ -46,8 +46,8 @@ import {
 	IconWorkspaceTreeOutlineRegular,
 } from "@deepseek-ai/dsh-client-ui-primitives";
 import { type ComponentType, createContext, useContext } from "react";
+import { CUSTOM_ICON_PREFIX, type CustomIcon } from "../folders/model";
 import { DSH_ICON_PREFIX, normalizeQuery } from "./icon-catalog";
-import { CUSTOM_ICON_PREFIX, type CustomIcon } from "./model";
 
 /**
  * 利用者が追加した画像のアイコン 描く場所まで状態を渡さずに引けるようにする

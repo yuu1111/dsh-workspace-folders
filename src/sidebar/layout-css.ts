@@ -1,5 +1,5 @@
+import { type FolderLayout, INDENT_PX } from "../folders/model";
 import type { Activity } from "./activity";
-import { type FolderLayout, INDENT_PX } from "./model";
 
 /**
  * 純正のワークスペース一覧の差し込み口

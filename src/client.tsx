@@ -32,34 +32,6 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import {
-	type Activity,
-	folderActivities,
-	type SessionStatusFacts,
-	sessionActivity,
-	strongerActivity,
-	workspaceActivities,
-} from "./activity";
-import { folderMenuPosition } from "./folder-menu-position";
-import { type Messages, messagesFor } from "./i18n";
-import { IconPicker } from "./icon-picker";
-import {
-	CustomIconsContext,
-	customIconOf,
-	DSH_ICONS,
-	IconGlyph,
-} from "./icons";
-import {
-	activityCss,
-	activityStyle,
-	guideBackground,
-	headingIndent,
-	iconCss,
-	layoutCss,
-	quote,
-	ROW_KEY_PREFIX,
-	SLOT_SELECTOR,
-} from "./layout-css";
-import {
 	addCustomIcons,
 	assignWorkspace,
 	type CustomIcon,
@@ -83,10 +55,38 @@ import {
 	shiftFolder,
 	toggleCollapsed,
 	UNASSIGNED_ID,
-} from "./model";
-import { createRowMotion } from "./motion";
-import { standaloneSvg } from "./sprite";
-import { createFolderStore, type HostForm } from "./store";
+} from "./folders/model";
+import { createFolderStore, type HostForm } from "./folders/store";
+import { type Messages, messagesFor } from "./i18n";
+import { IconPicker } from "./icons/icon-picker";
+import {
+	CustomIconsContext,
+	customIconOf,
+	DSH_ICONS,
+	IconGlyph,
+} from "./icons/icons";
+import { standaloneSvg } from "./icons/sprite";
+import {
+	type Activity,
+	folderActivities,
+	type SessionStatusFacts,
+	sessionActivity,
+	strongerActivity,
+	workspaceActivities,
+} from "./sidebar/activity";
+import { folderMenuPosition } from "./sidebar/folder-menu-position";
+import {
+	activityCss,
+	activityStyle,
+	guideBackground,
+	headingIndent,
+	iconCss,
+	layoutCss,
+	quote,
+	ROW_KEY_PREFIX,
+	SLOT_SELECTOR,
+} from "./sidebar/layout-css";
+import { createRowMotion } from "./sidebar/motion";
 
 /**
  * 常駐させる枠

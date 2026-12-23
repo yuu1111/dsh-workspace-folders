@@ -1,19 +1,19 @@
 import { describe, expect, test } from "bun:test";
 import {
+	assignWorkspace,
+	computeLayout,
+	createFolder,
+	EMPTY_STATE,
+	toggleCollapsed,
+} from "../src/folders/model";
+import {
 	activityCss,
 	guideBackground,
 	headingIndent,
 	iconCss,
 	layoutCss,
 	quote,
-} from "../src/layout-css";
-import {
-	assignWorkspace,
-	computeLayout,
-	createFolder,
-	EMPTY_STATE,
-	toggleCollapsed,
-} from "../src/model";
+} from "../src/sidebar/layout-css";
 
 describe("layoutCss", () => {
 	test("フォルダが無ければ何も当てない", () => {
