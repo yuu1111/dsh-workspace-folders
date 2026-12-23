@@ -23,11 +23,13 @@
 
 `package.json` の `packageManager` が示す Bun を使う
 
-- `bun install` は固定済みの依存を導入する
+- `bun install --frozen-lockfile --ignore-scripts` は lockfile を変更せず ライフサイクルスクリプトを実行せずに依存を導入する
 - `bun run build` は `lib/index.js` と `lib/client.js` を生成し直す
+- `bun run lint` は Biome と Oxlint で検査する
 - `bun run check` は `tsc -p tsconfig.json` で型を検査する
-- `bun run lint` は Biome で検査する
+- `bun run knip` は未使用のコードと依存を検査する
 - `bun test` はモデルと CSS の生成を検査する
+- `npm pack --dry-run --ignore-scripts` はビルド済みの公開パッケージの内容を表示する
 
 .github/workflows/ci.yml が push と pull request で同じ並びを回す コミット前にはローカルでも同じ並びを走らせる
 
