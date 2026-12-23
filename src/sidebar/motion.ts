@@ -18,6 +18,28 @@ export function createRowMotion() {
 					: [],
 			),
 		);
+	const animateRow = (element: HTMLElement, delta: number) => {
+		if (typeof element.animate !== "function") {
+			return;
+		}
+		const active = animations.get(element);
+		const remaining =
+			active === undefined
+				? 0
+				: new DOMMatrixReadOnly(getComputedStyle(element).transform).m42;
+		active?.cancel();
+		const animation = element.animate(
+			[
+				{ transform: `translate(0, ${delta + remaining}px)` },
+				{ transform: "translate(0, 0)" },
+			],
+			{ duration: 200, easing: "ease-out" },
+		);
+		animations.set(element, animation);
+		animation.onfinish = () => {
+			animations.delete(element);
+		};
+	};
 	const sync = (own: boolean) => {
 		const previous = positions;
 		positions = measure();
@@ -39,26 +61,7 @@ export function createRowMotion() {
 			) {
 				continue;
 			}
-			if (typeof element.animate !== "function") {
-				continue;
-			}
-			const active = animations.get(element);
-			const remaining =
-				active === undefined
-					? 0
-					: new DOMMatrixReadOnly(getComputedStyle(element).transform).m42;
-			active?.cancel();
-			const animation = element.animate(
-				[
-					{ transform: `translate(0, ${before - top + remaining}px)` },
-					{ transform: "translate(0, 0)" },
-				],
-				{ duration: 200, easing: "ease-out" },
-			);
-			animations.set(element, animation);
-			animation.onfinish = () => {
-				animations.delete(element);
-			};
+			animateRow(element, before - top);
 		}
 	};
 	const attach = (next: HTMLElement | null) => {

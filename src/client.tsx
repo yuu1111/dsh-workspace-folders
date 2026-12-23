@@ -1361,6 +1361,20 @@ function WorkspaceFolders({
 			}
 			setSectionTarget(null);
 		};
+		const dropFolder = (
+			event: globalThis.DragEvent,
+			movingFolder: string,
+			folderId: string,
+		) => {
+			if (folderId === UNASSIGNED_ID) {
+				return;
+			}
+			event.preventDefault();
+			event.stopPropagation();
+			update((current) =>
+				placeFolder(current, movingFolder, folderId, "inside"),
+			);
+		};
 		const onDrop = (event: globalThis.DragEvent) => {
 			const section = sectionAt(tree, event.target);
 			setSectionTarget(null);
@@ -1370,13 +1384,7 @@ function WorkspaceFolders({
 			const folderId = folderOfSection(section);
 			const movingFolder = event.dataTransfer?.getData(FOLDER_DRAG_TYPE) ?? "";
 			if (movingFolder !== "") {
-				if (folderId !== UNASSIGNED_ID) {
-					event.preventDefault();
-					event.stopPropagation();
-					update((current) =>
-						placeFolder(current, movingFolder, folderId, "inside"),
-					);
-				}
+				dropFolder(event, movingFolder, folderId);
 				return;
 			}
 			const workspaceId = event.dataTransfer?.getData("text/plain") ?? "";
