@@ -1,9 +1,3 @@
-/**
- * 画像ファイルから 利用者のアイコンを作る
- *
- * 保存先は localStorage なので 画像は小さな PNG へ縮めて data URL にする
- */
-
 import { iconNameFromFile, isMonochrome } from "./icon-catalog";
 import type { CustomIcon } from "./model";
 
@@ -41,8 +35,6 @@ function loadImage(file: Blob): Promise<HTMLImageElement> {
 
 /**
  * 画像ファイルを 正方形に収めて縮めたアイコンにする
- *
- * 縦横比は保ち 余白は透過にする
  *
  * @param file - 画像ファイル
  * @param id - 新しいアイコンの id

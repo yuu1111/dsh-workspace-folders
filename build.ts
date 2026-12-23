@@ -1,11 +1,5 @@
 /**
  * lib/ をビルドする
- *
- * ホスト側は ESM として出し ブラウザ側は CJS へ束ねてから client-modules が
- * 配信するローダー形式（`window.__ModuleLoader__.load({ id, factory })`）へ包む
- * ブラウザ側が実行時に要求してよいのは shell が配るプラットフォームモジュール
- * だけで それ以外を取り込むとバンドルが二重に読み込まれるため 許可した
- * specifier 以外を検出したら失敗する
  */
 
 import { readFile, rm, writeFile } from "node:fs/promises";
@@ -14,9 +8,6 @@ import { buildEmojiCatalog, MAX_EMOJI_VERSION } from "./src/icon-catalog";
 
 /**
  * 配信側がモジュール名として使う値
- *
- * client modules は最も近い package.json の name をモジュール名にするため
- * この値は package.json の name と一致させる 試験が一致を見ている
  */
 const MODULE_ID = "dsh-workspace-folders";
 
@@ -26,17 +17,11 @@ const MODULE_ID = "dsh-workspace-folders";
 const OUT_DIR = "lib";
 
 /**
- * ホスト側が実行時に要求してよい specifier
- *
- * 設定の形を宣言する schemastery は dependencies から解決する
  */
 const HOST_EXTERNALS = ["@deepseek-ai/schemastery"];
 
 /**
  * ブラウザ側が実行時に要求してよい specifier
- *
- * いずれも shell が最初から持つプラットフォームモジュールで `dsh.client.external`
- * の宣言は要らない
  */
 const CLIENT_EXTERNALS = [
 	"react",
@@ -91,7 +76,6 @@ function assertBuilt(
 /**
  * 束ねたバンドルが満たすべき条件を確かめる
  *
- * 実行時に解決するモジュールを許可リストへ限定し プラグイン面の公開を確認する
  * @param body - 包む前の CJS バンドル
  */
 function assertClientBundle(body: string): void {
@@ -119,8 +103,6 @@ function assertClientBundle(body: string): void {
 
 /**
  * `virtual:emoji-catalog` を emojibase-data から作った表へ解決する
- *
- * 表は日本語と英語の名前と検索語を持ち ブラウザ側のバンドルへ埋める
  */
 const emojiCatalogPlugin: BunPlugin = {
 	name: "emoji-catalog",

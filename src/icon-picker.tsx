@@ -1,13 +1,3 @@
-/**
- * Discord の絵文字ピッカーに倣ったアイコンの選択画面
- *
- * 上に検索欄 左にカテゴリの列 中央に見出し付きの格子 下に指している
- * アイコンの名前を出す 1つ押すとすぐに確定して閉じる
- *
- * 利用者は画像を追加でき 追加した画像は「カスタム」に並ぶ 画像はボタン
- * ドラッグ アンド ドロップ 貼り付けのどれでも取り込める
- */
-
 import emojiCatalog from "virtual:emoji-catalog";
 import {
 	Button,
@@ -61,17 +51,8 @@ const RECENT_MAX = 27;
  * 格子1つ
  */
 interface PickerItem {
-	/**
-	 * 保存する値
-	 */
 	value: string;
-	/**
-	 * 今の言語の名前
-	 */
 	label: string;
-	/**
-	 * 利用者が追加した画像なら その id 消すボタンを出す
-	 */
 	customId?: string;
 }
 
@@ -79,25 +60,10 @@ interface PickerItem {
  * 見出し付きの格子のまとまり1つ
  */
 interface PickerSection {
-	/**
-	 * 識別子 カテゴリの列と対応する
-	 */
 	id: string;
-	/**
-	 * 見出し
-	 */
 	title: string;
-	/**
-	 * カテゴリの列に出す印
-	 */
 	mark: ReactNode;
-	/**
-	 * 並ぶアイコン
-	 */
 	items: PickerItem[];
-	/**
-	 * 末尾に画像を追加するボタンを置くか
-	 */
 	addable?: boolean;
 }
 

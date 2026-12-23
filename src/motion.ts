@@ -1,6 +1,5 @@
 /**
  * 純正の行だけが動いて見出しが瞬間移動しないよう 同じ200msで位置を補間する
- * 純正の開閉では見出しだけ フォルダの開閉では直下の群も動かす
  */
 export function createRowMotion() {
 	let tree: HTMLElement | null = null;

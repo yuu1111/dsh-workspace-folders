@@ -1,9 +1,3 @@
-/**
- * 純正の一覧へ当てる CSS の検証
- *
- * 純正の DOM の形に依存する場所なので セレクタの形も固定する
- */
-
 import { describe, expect, test } from "bun:test";
 import {
 	activityCss,

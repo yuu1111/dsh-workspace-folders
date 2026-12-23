@@ -1,10 +1,3 @@
-/**
- * フォルダとワークスペースに付けるアイコンの描画
- *
- * 値が {@link DSH_ICON_PREFIX} で始まれば DSH 純正のアイコン
- * {@link CUSTOM_ICON_PREFIX} で始まれば利用者が追加した画像 それ以外は絵文字として描く
- */
-
 import {
 	IconAgentPresetOutlineRegular,
 	IconApiOutlineRegular,
@@ -81,25 +74,10 @@ export function customIconOf(
  * 選べる DSH 純正のアイコン1つ
  */
 export interface DshIcon {
-	/**
-	 * 保存する値 {@link DSH_ICON_PREFIX} から始まる
-	 */
 	value: string;
-	/**
-	 * 描く部品
-	 */
 	component: ComponentType<IconProps>;
-	/**
-	 * 日本語名
-	 */
 	ja: string;
-	/**
-	 * 英語名
-	 */
 	en: string;
-	/**
-	 * 検索に使う整えた語
-	 */
 	keywords: string;
 }
 
@@ -204,9 +182,6 @@ const ALL_DSH_ICONS: readonly DshIcon[] = [
 
 /**
  * 選べる DSH 純正のアイコン
- *
- * 動いている DSH が古く primitives に無いアイコンは undefined で届くため除く
- * 1つでも描くと React が投げて部品全体が止まる
  */
 export const DSH_ICONS: readonly DshIcon[] = ALL_DSH_ICONS.filter(
 	(icon) => typeof icon.component === "function",

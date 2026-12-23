@@ -1,11 +1,4 @@
 /**
- * アイコンの候補と検索
- *
- * React と DOM に依存しない純粋な関数だけを置く 絵文字の表はビルド時に
- * emojibase-data から作り 仮想モジュールとしてブラウザ側のバンドルへ埋める
- */
-
-/**
  * DSH 純正のアイコンを指す値の接頭辞 それ以外の値は絵文字として扱う
  */
 export const DSH_ICON_PREFIX = "dsh:";
@@ -50,8 +43,6 @@ interface CompactEmoji {
 
 /**
  * 検索語を比べられる形へ整える
- *
- * 全角と半角 大文字と小文字 カタカナとひらがなの違いを無くす
  *
  * @param text - 元の文字列
  * @returns 整えた文字列
@@ -130,8 +121,6 @@ export function buildEmojiCatalog(
 /**
  * 問い合わせそのものが絵文字1文字なら その絵文字
  *
- * 表に無い絵文字も 検索欄へ貼り付ければ選べるようにする
- *
  * @param query - 検索欄の値
  * @returns 絵文字 そうでなければ undefined
  */
@@ -162,9 +151,6 @@ export function pushRecent(
 
 /**
  * 画像が透過した背景の上の単色の形か
- *
- * 黒一色のロゴは暗いテーマで見えなくなるため 形だけを使って文字色で塗る
- * 判断に使う 色の幅は見える画素の各チャンネルの最大と最小の差で測る
  *
  * @param pixels - RGBA の画素の並び
  * @returns 単色の形なら true

@@ -1,9 +1,3 @@
-/**
- * 純正の一覧の DOM を選ぶセレクタと 並びの CSS
- *
- * DOM に触れない純粋な関数だけを置く 純正の構造に依存する場所はここへ集める
- */
-
 import type { Activity } from "./activity";
 import { type FolderLayout, INDENT_PX } from "./model";
 
@@ -35,8 +29,6 @@ export function quote(value: string): string {
 /**
  * 純正のワークスペース群1つを選ぶセレクタ
  *
- * 群の先頭にワークスペース行があり ホバーカードの span に包まれることもある
- *
  * @param workspaceId - ワークスペース id 純正の「未グループ化」は空文字
  * @returns セレクタ
  */
@@ -57,9 +49,6 @@ export function headingIndent(depth: number): number {
 
 /**
  * 字下げの段ごとに縦の案内線を引く背景
- *
- * 各段の線は 親の見出し行の三角の真下 先頭から 8px と三角の幅の半分の位置に引く
- * 子孫の群にも同じ線を引くと 同じフォルダの中身が1本の線でつながって見える
  *
  * @param depth - 字下げの段数
  * @returns background の宣言 段が無ければ空文字
@@ -88,29 +77,18 @@ const GUIDE_LINE =
  */
 const GUIDE_OFFSET_PX = 15;
 
-// 開閉ボタンと gap の 22px をそのまま足すと、純正行の左余白が広い分だけ右へずれる。
 const WORKSPACE_ICON_OFFSET_PX = 16 + 6 + 8 - 12;
 
 /**
  * 絵文字以外のアイコンの画像
  */
 export interface IconImage {
-	/**
-	 * 画像の URL data URL を想定する
-	 */
 	src: string;
-	/**
-	 * 形だけを使い 文字色で塗るか
-	 */
 	tint: boolean;
 }
 
 /**
  * 純正のワークスペース行のフォルダアイコンを 選んだアイコンへ差し替える CSS
- *
- * 純正の行へは書き込まず 行の中のアイコンの枠で svg を隠し 疑似要素で描く
- * 絵文字は文字として出す 画像は塗るものを mask に そうでないものを背景にする
- * フォルダが無くても効かせるため 並びの CSS とは別に作る
  *
  * @param icons - ワークスペース id からアイコンの値への対応
  * @param imageOf - 値から画像を引く 絵文字なら undefined
@@ -166,8 +144,6 @@ const ACTIVITY_CENTER_PX = 4;
 
 /**
  * 字下げのある行で 字下げの端から印の中心を左へ離す量
- *
- * アイコンに寄せすぎると窮屈に見えるため 親の案内線との間へ置く
  */
 const ACTIVITY_INSET_PX = 9;
 
@@ -178,9 +154,6 @@ const SPIN_NAME = "dwf-activity-spin";
 
 /**
  * 行の左に出す状態の印の宣言
- *
- * 印は行の流れに入れず 字下げの中へ浮かせる そのため印の有無で アイコンと
- * 名前の位置は動かない 字下げの無い行では行の左の余白へ置く
  *
  * @param activity - 出す状態
  * @param indentVar - 行の字下げを持つ CSS 変数
@@ -210,8 +183,6 @@ export function activityDeclarations(
 /**
  * フォルダの見出し行の印と 回る輪のアニメーションの CSS
  *
- * 見出し行は `data-state` を持つ span で印を出す
- *
  * @returns スタイルシートの本文
  */
 export function activityStyle(): string {
@@ -228,9 +199,6 @@ export function activityStyle(): string {
 
 /**
  * 純正のワークスペース行のアイコンの左へ 中のセッションの状態を出す CSS
- *
- * 純正の行へは書き込まず 行の疑似要素で描く フォルダが無くても効かせるため
- * 並びの CSS とは別に作る
  *
  * @param activities - ワークスペース id から状態への対応
  * @returns スタイルシートの本文 状態が無ければ空文字
@@ -260,7 +228,6 @@ export function layoutCss(layout: FolderLayout): string {
 	const rules = [
 		`${TREE_SELECTOR}:has(> .dwf-row){display:flex;flex-direction:column}`,
 		`${TREE_SELECTOR}:has(> .dwf-row) > *{flex:none}`,
-		// 純正はDOM上の最初のProjectの目印を一覧上端へ逃がすが 視覚順では別の位置になる
 		`${SLOT_SELECTOR} :has(> ${'[role="tree"]'} > .dwf-row) > [class*="_listTopDropIndicator"]{display:none !important}`,
 		`${TREE_SELECTOR}:has(> .dwf-row) > [class*="_workspaceDropBefore"]:before{display:block !important;left:var(--dsh-workspace-indent,0px)}`,
 		`${TREE_SELECTOR}:has(> .dwf-row) > [class*="_workspaceDropAfter"]:after{left:var(--dsh-workspace-indent,0px)}`,

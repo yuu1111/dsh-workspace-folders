@@ -1,10 +1,3 @@
-/**
- * セッションの状態を ワークスペースとフォルダへ集める
- *
- * React と DOM に依存しない純粋な関数だけを置く 1件のセッションの見え方は
- * 純正の一覧のセッション行の点と同じ順位で決める
- */
-
 import { type FolderState, UNASSIGNED_ID } from "./model";
 
 /**
@@ -88,8 +81,6 @@ export interface WorkspaceSessions {
 /**
  * ワークスペースごとに 中のセッションの一番強い状態を集める
  *
- * アーカイブしたセッションは純正の行でも点を出さないため数えない
- *
  * @param workspaces - 純正のワークスペース
  * @param archived - アーカイブしたセッション
  * @param activityOf - セッション1件の状態
@@ -117,9 +108,6 @@ export function workspaceActivities(
 
 /**
  * フォルダごとに 中のワークスペースの一番強い状態を集める
- *
- * サブフォルダの中も祖先へ数える どのフォルダにも入っていないものは
- * 「未分類」の {@link UNASSIGNED_ID} へ集める
  *
  * @param state - 今の状態
  * @param workspaces - ワークスペースごとの状態

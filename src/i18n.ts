@@ -1,10 +1,4 @@
 /**
- * 画面の文言
- *
- * DSH の言語設定は `<html lang>` へ映るため その値で日本語と英語を選ぶ
- */
-
-/**
  * 1言語ぶんの文言
  */
 export interface Messages {

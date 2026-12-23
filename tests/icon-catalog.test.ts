@@ -1,7 +1,3 @@
-/**
- * アイコンの候補と検索の検証
- */
-
 import { describe, expect, test } from "bun:test";
 import {
 	buildEmojiCatalog,

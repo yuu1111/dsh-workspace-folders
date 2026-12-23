@@ -1,7 +1,3 @@
-/**
- * フォルダの状態と並びの計算の検証
- */
-
 import { describe, expect, test } from "bun:test";
 import {
 	addCustomIcons,

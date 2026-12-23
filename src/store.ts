@@ -1,19 +1,9 @@
-/**
- * フォルダの状態の置き場
- *
- * DSH の設定（ホスト側の `workspace-folders` 項目の `state`）を正とし
- * どの端末のブラウザからも同じフォルダを見せる
- */
-
 import { EMPTY_STATE, type FolderState, parseState } from "./model";
 
 /**
  * ホストの設定のうち ここで読む形
  */
 export interface HostSection {
-	/**
-	 * 状態を JSON にした文字列 1度も保存していなければ undefined
-	 */
 	state?: string | undefined;
 }
 
@@ -36,20 +26,11 @@ export interface FolderStore {
 	getSnapshot(): FolderState;
 	subscribe(listener: () => void): () => void;
 	update(change: (state: FolderState) => FolderState): void;
-	/**
-	 * ホストの設定へつなぐ
-	 *
-	 * @returns 外す関数
-	 */
 	attach(form: HostForm): () => void;
 }
 
 /**
  * 状態の置き場を作る
- *
- * 書き込みはすぐ画面へ出し ホストが受け取るまでホスト側の古い値で
- * 上書きしない ホストが断ったときはホストの値へ戻す ホストの値を
- * 読む前の変更は保存できないため捨てる
  *
  * @returns 置き場
  */

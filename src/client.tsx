@@ -1,15 +1,3 @@
-/**
- * ブラウザ側の本体
- *
- * 純正のワークスペース一覧は置き換えない 一覧の木（role="tree"）へフォルダの
- * 見出し行を React ポータルで差し込み 純正のワークスペース群の並びと字下げと
- * 表示を生成した CSS で決める そのためセッション行のメニュー ステータス 検索
- * 表示オプションは純正のまま動く
- *
- * 純正の要素へは属性も書き込まない 並びは `:has()` と純正が行へ付ける
- * `data-row-key` だけで選ぶ
- */
-
 import type { Context } from "@deepseek-ai/cordis";
 import type {} from "@deepseek-ai/dsh-client-ui-layout/client";
 import {
@@ -102,16 +90,11 @@ import { createFolderStore, type HostForm } from "./store";
 
 /**
  * 常駐させる枠
- *
- * 画面全体の浮き層 何も描かず 見出し行はポータルでサイドバーへ出す
  */
 const OVERLAY = "shell.overlay";
 
 declare module "@deepseek-ai/cordis" {
 	interface Context {
-		/**
-		 * DSH の設定を読み書きするサービス ui-settings が配る
-		 */
 		configForms: { get(entryId: string): HostForm };
 	}
 }
@@ -138,9 +121,6 @@ const FOLDER_DRAG_TYPE = "application/x-dsh-workspace-folder";
 
 /**
  * 見出し行と 純正の一覧へ足すボタンの見た目
- *
- * 純正の CSS Modules は外から読めないため 0.2.1 の純正のワークスペース行と
- * 同じトークンと同じ宣言を自前の class で持つ
  */
 const STYLE = `
 .dwf-row{box-sizing:border-box;flex:none;height:34px;margin-top:4px;border-radius:var(--dsw-radius-md);padding:0 8px;padding-inline-start:calc(8px + var(--dwf-indent,0px));cursor:pointer;user-select:none;color:var(--dsw-alias-label-secondary);display:flex;align-items:center;gap:6px}
@@ -266,8 +246,6 @@ interface SessionList {
 
 /**
  * 浮き層の枠が配る props のうち ここで使うもの
- *
- * `useWorkspaces` は ui-workspace が根へ配る読み口で 無い構成でも動くよう任意にする
  */
 interface OverlayProps {
 	useWorkspaces?: <T>(
@@ -277,13 +255,7 @@ interface OverlayProps {
 			archivedSessionIds?: readonly string[];
 		}) => T,
 	) => T;
-	/**
-	 * ui-session が根へ配るセッション一覧の読み口
-	 */
 	useSessions?: <T>(selector: (snapshot: SessionList) => T) => T;
-	/**
-	 * ui-session が根へ配るセッションの状態の読み口
-	 */
 	useSessionStatus?: <T>(
 		selector: (snapshot: ReadonlyMap<string, SessionStatusFacts>) => T,
 	) => T;
@@ -331,17 +303,8 @@ function installStyle(id: string, text: string): () => void {
  * 純正の一覧の今の姿
  */
 interface Surface {
-	/**
-	 * 見出し行を差し込む木 一覧が出ていなければ null
-	 */
 	tree: HTMLElement | null;
-	/**
-	 * 新しいフォルダのボタンを足す見出し 広いサイドバーのときだけ
-	 */
 	header: HTMLElement | null;
-	/**
-	 * 木に並ぶワークスペース群の id 純正の並び順
-	 */
 	sectionIds: readonly string[];
 }
 
@@ -529,9 +492,6 @@ function sectionAt(
 
 /**
  * ドラッグ中の指が行のどこにあるか
- *
- * フォルダを運んでいるときは 上下の4分の1を前後 真ん中を中とする
- * ワークスペースを運んでいるときと 未分類の行では常に中とする
  *
  * @param event - ドラッグのイベント
  * @param reorderable - 前後へ置ける行か
@@ -902,8 +862,6 @@ function NameDialog({
 				}}
 				onKeyDown={(event) => {
 					if (event.key === "Enter" && !event.nativeEvent.isComposing) {
-						// 閉じたダイアログが焦点を引き金のボタンへ返すため 既定の動作を
-						// 止めないと 同じ Enter がそのボタンを押して作成画面が開き直す
 						event.preventDefault();
 						submit();
 					}
@@ -1063,21 +1021,12 @@ function DialogView({
  * 純正のワークスペース行の「…」メニューの今の姿
  */
 interface WorkspaceMenu {
-	/**
-	 * メニューを開いているワークスペース
-	 */
 	workspaceId: string;
-	/**
-	 * 行を足す先 純正のメニューの項目が並ぶ要素
-	 */
 	viewport: HTMLElement;
 }
 
 /**
  * 純正のワークスペース行の「…」メニューが開いているかを追う
- *
- * 純正のメニューは項目を外から足す口を持たないため 開いている間に行へ付く
- * `_menuOpen` と body 直下へ描かれるメニューを見つけ 項目の並ぶ要素を返す
  *
  * @param tree - 純正の一覧の木
  * @returns 開いているメニュー 無ければ null
@@ -1134,10 +1083,6 @@ function useWorkspaceMenu(tree: HTMLElement | null): WorkspaceMenu | null {
 
 /**
  * 純正の「…」メニューへ項目を1つ足す
- *
- * React のポータルで足すと 純正のメニューは指が項目へ移ったのを外へ出たと
- * 受け取り 200ms 後に閉じてしまう そのため純正の項目を DOM のまま複製し
- * 純正の木の中の要素として扱わせる 危険な項目（削除）があればその前へ置く
  *
  * @param viewport - 純正のメニューの項目が並ぶ要素
  * @param label - 項目の文言
@@ -1198,8 +1143,6 @@ function insertShippedMenuItem(
 
 /**
  * 純正の「…」メニューを閉じる
- *
- * 純正のメニューは外側の pointerdown で閉じるため 同じ合図を body へ送る
  */
 function closeShippedMenu(): void {
 	document.body.dispatchEvent(
@@ -1245,8 +1188,6 @@ function noSource<T>(selector: (snapshot: never) => T): T {
 
 /**
  * ワークスペースごとに 中のセッションの一番強い状態を読む
- *
- * 純正のセッション行と同じく 走っているサブエージェントも進行中に数える
  *
  * @param props - 浮き層が配る読み口と ワークスペース
  * @returns 状態のあるワークスペースだけの対応

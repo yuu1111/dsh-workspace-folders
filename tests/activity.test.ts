@@ -1,7 +1,3 @@
-/**
- * セッションの状態をワークスペースとフォルダへ集める処理の検証
- */
-
 import { describe, expect, test } from "bun:test";
 import {
 	folderActivities,

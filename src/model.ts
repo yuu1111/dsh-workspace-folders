@@ -1,33 +1,11 @@
 /**
- * フォルダの状態と 並びの計算
- *
- * React と DOM に依存しない純粋な関数だけを置く 状態はブラウザの
- * localStorage へ JSON のまま保存するため plain なオブジェクトに保つ
- */
-
-/**
  * 1つのフォルダ
  */
 export interface Folder {
-	/**
-	 * 生成時に決める識別子
-	 */
 	id: string;
-	/**
-	 * 表示名
-	 */
 	name: string;
-	/**
-	 * 既定のフォルダアイコンの代わりに出す絵文字
-	 */
 	icon?: string;
-	/**
-	 * 親フォルダ 無ければ最上位
-	 */
 	parentId?: string;
-	/**
-	 * 折りたたんでいるか
-	 */
 	collapsed?: boolean;
 }
 
@@ -35,21 +13,9 @@ export interface Folder {
  * 利用者が追加した画像のアイコン
  */
 export interface CustomIcon {
-	/**
-	 * 生成時に決める識別子 値は {@link CUSTOM_ICON_PREFIX} を前に付けて使う
-	 */
 	id: string;
-	/**
-	 * 検索と表示に使う名前
-	 */
 	name: string;
-	/**
-	 * 縮めた画像の data URL
-	 */
 	src: string;
-	/**
-	 * 形だけを使い 文字色で塗るか 単色のロゴのとき true
-	 */
 	tint?: boolean;
 }
 
@@ -62,31 +28,11 @@ export const CUSTOM_ICON_PREFIX = "custom:";
  * 保存する状態の全体
  */
 export interface FolderState {
-	/**
-	 * 形の版 形を変えるときに上げる
-	 */
 	version: 1;
-	/**
-	 * 作成順のフォルダ
-	 */
 	folders: Folder[];
-	/**
-	 * ワークスペース id から入っているフォルダ id への対応
-	 */
 	assignments: Record<string, string>;
-	/**
-	 * 「未分類」を折りたたんでいるか
-	 */
 	unassignedCollapsed?: boolean;
-	/**
-	 * ワークスペース id から 純正のフォルダアイコンの代わりに出す絵文字への対応
-	 *
-	 * 後から足した任意の項目なので 版は上げない
-	 */
 	icons?: Record<string, string>;
-	/**
-	 * 利用者が追加した画像のアイコン 追加した順
-	 */
 	customIcons?: CustomIcon[];
 }
 
@@ -236,8 +182,6 @@ function parseCustomIcons(value: unknown): CustomIcon[] | undefined {
 /**
  * 親の鎖が輪になっていたら そのフォルダを最上位へ戻す
  *
- * 手で書き換えた保存値でも描画が止まらないようにする
- *
  * @param folders - 読み込んだフォルダ
  * @returns 輪を断ったフォルダ
  */
@@ -261,8 +205,6 @@ function breakCycles(folders: Folder[]): Folder[] {
 
 /**
  * 保存された文字列を状態として読む
- *
- * 壊れた値や知らない版は空の状態として扱う
  *
  * @param raw - localStorage の値
  * @returns 読めた状態
@@ -427,8 +369,6 @@ export function addCustomIcons(
 /**
  * 画像のアイコンを消す
  *
- * 使っているフォルダとワークスペースは既定のアイコンへ戻す
- *
  * @param state - 今の状態
  * @param id - 消すアイコン
  * @returns 新しい状態
@@ -504,8 +444,6 @@ export function descendantIds(state: FolderState, id: string): Set<string> {
 /**
  * フォルダを別の親の下へ移す
  *
- * 自分自身と自分の子孫の下へは移さない
- *
  * @param state - 今の状態
  * @param id - 移すフォルダ
  * @param parentId - 新しい親 無ければ最上位
@@ -534,8 +472,6 @@ export function moveFolder(
 
 /**
  * フォルダを消す
- *
- * 中のサブフォルダとワークスペースは1つ上の階層へ移す
  *
  * @param state - 今の状態
  * @param id - 消すフォルダ
@@ -634,8 +570,6 @@ export function childFolders(state: FolderState, parentId?: string): Folder[] {
 
 /**
  * フォルダを置く位置
- *
- * 相手の前か後ろなら相手と同じ親の兄弟に 中なら相手の子の末尾にする
  */
 export type DropPosition = "before" | "after" | "inside";
 
@@ -733,33 +667,12 @@ export function folderPath(state: FolderState, id: string): string {
  * サイドバーに足す見出し行1つ
  */
 export interface HeadingRow {
-	/**
-	 * フォルダか「未分類」か
-	 */
 	kind: "folder" | "unassigned";
-	/**
-	 * フォルダの行なら そのフォルダ
-	 */
 	folder?: Folder;
-	/**
-	 * 字下げの段数
-	 */
 	depth: number;
-	/**
-	 * 並びの位置
-	 */
 	order: number;
-	/**
-	 * 祖先が折りたたまれて見えないか
-	 */
 	hidden: boolean;
-	/**
-	 * 自分が折りたたまれているか
-	 */
 	collapsed: boolean;
-	/**
-	 * 下にあるワークスペースの数 サブフォルダの中も数える
-	 */
 	count: number;
 }
 
@@ -767,17 +680,8 @@ export interface HeadingRow {
  * 純正のワークスペース群1つの置き場所
  */
 export interface SectionPlacement {
-	/**
-	 * 並びの位置
-	 */
 	order: number;
-	/**
-	 * 字下げの段数
-	 */
 	depth: number;
-	/**
-	 * 折りたたまれたフォルダの中で見えないか
-	 */
 	hidden: boolean;
 }
 
@@ -785,26 +689,13 @@ export interface SectionPlacement {
  * 見出しと ワークスペース群の置き場所の全体
  */
 export interface FolderLayout {
-	/**
-	 * フォルダが1つでもあり 並べ替えを効かせるか
-	 */
 	active: boolean;
-	/**
-	 * 足す見出し行
-	 */
 	rows: HeadingRow[];
-	/**
-	 * ワークスペース id ごとの置き場所 純正の「未グループ化」は空文字
-	 */
 	sections: Map<string, SectionPlacement>;
 }
 
 /**
  * 見出しとワークスペース群の並びを決める
- *
- * フォルダは名前順で サブフォルダを先に その後にフォルダ直下の
- * ワークスペースを純正の並び順のまま置く 最後に「未分類」と 純正の
- * 「未グループ化」のセッション群を置く
  *
  * @param state - 今の状態
  * @param sectionIds - 純正の一覧に並ぶワークスペース id 純正の並び順

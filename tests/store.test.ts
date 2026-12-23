@@ -1,7 +1,3 @@
-/**
- * DSH の設定を正とする状態の置き場の検証
- */
-
 import { describe, expect, test } from "bun:test";
 import { createFolder, EMPTY_STATE, renameFolder } from "../src/model";
 import {
