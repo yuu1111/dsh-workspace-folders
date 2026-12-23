@@ -1,4 +1,4 @@
-import emojiCatalog from "virtual:emoji-catalog";
+import { emojiCatalog } from "virtual:emoji-catalog";
 import {
 	Button,
 	IconClockOutlineRegular,
@@ -395,8 +395,8 @@ export function IconPicker({
 			closeLabel={t.close}
 			className="dwf-pickerModal"
 		>
-			{/* biome-ignore lint/a11y/noStaticElementInteractions: 画像のドロップと貼り付けを受けるだけで 操作は中の部品が持つ */}
-			<div
+			<fieldset
+				aria-label={title}
 				className={dragging ? "dwf-picker dwf-pickerDragging" : "dwf-picker"}
 				onPaste={onPaste}
 				onDragOver={(event) => {
@@ -559,7 +559,7 @@ export function IconPicker({
 					</Button>
 				</div>
 				{dragging && <div className="dwf-pickerDrop">{t.pickerDropHere}</div>}
-			</div>
+			</fieldset>
 		</Modal>
 	);
 }

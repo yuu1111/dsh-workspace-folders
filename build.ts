@@ -123,7 +123,7 @@ const emojiCatalogPlugin: BunPlugin = {
 				MAX_EMOJI_VERSION,
 			);
 			return {
-				contents: `export default ${JSON.stringify(catalog)};`,
+				contents: `export const emojiCatalog = ${JSON.stringify(catalog)};`,
 				loader: "js",
 			};
 		});

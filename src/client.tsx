@@ -152,7 +152,7 @@ div.dwf-folderMenu[data-anchor-side]{position-try-fallbacks:none;inset:auto;left
 [role="tree"]:has(> .dwf-row[class*="dwf-drop-"]) > :not(.dwf-row)::before,[role="tree"]:has(> .dwf-row[class*="dwf-drop-"]) > :not(.dwf-row)::after{display:none !important}
 :has(> [role="tree"] > .dwf-row[class*="dwf-drop-"]) > span[aria-hidden="true"]{display:none !important}
 .dwf-pickerModal{width:min(440px,100%);padding-bottom:0}
-.dwf-picker{display:flex;flex-direction:column;gap:8px;margin:0 -24px}
+.dwf-picker{display:flex;flex-direction:column;gap:8px;margin:0 -24px;min-inline-size:0;border:0;padding:0}
 .dwf-pickerSearch{margin:0 16px}
 .dwf-pickerMain{display:flex;height:320px;border-top:.5px solid var(--dsw-alias-border-l2)}
 .dwf-pickerRail{flex:none;display:flex;flex-direction:column;gap:2px;padding:6px;overflow-y:auto;background:var(--dsw-alias-bg-layer-1);border-right:.5px solid var(--dsw-alias-border-l2)}
@@ -601,7 +601,15 @@ function HeadingRowView({
 			role="treeitem"
 			tabIndex={0}
 			aria-expanded={!row.collapsed}
-			onClick={onToggle}
+			onClick={(event) => {
+				if (
+					event.target instanceof Element &&
+					event.currentTarget.contains(event.target) &&
+					event.target.closest(".dwf-actions") === null
+				) {
+					onToggle();
+				}
+			}}
 			onKeyDown={(event) => {
 				if (
 					event.target === event.currentTarget &&
@@ -666,14 +674,7 @@ function HeadingRowView({
 					{row.count}
 				</span>
 			)}
-			{/* biome-ignore lint/a11y/noStaticElementInteractions: 行の開閉を止めるだけで 操作は中のボタンが持つ */}
-			{/* biome-ignore lint/a11y/useKeyWithClickEvents: 同上 */}
-			<span
-				className="dwf-actions"
-				onClick={(event) => {
-					event.stopPropagation();
-				}}
-			>
+			<span className="dwf-actions">
 				<Menu
 					open={menuOpen}
 					onClose={() => {

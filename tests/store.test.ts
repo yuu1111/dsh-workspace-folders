@@ -21,8 +21,8 @@ function fakeHost() {
 		value?: HostSection,
 	) => {
 		snapshot = { status, value };
-		// oxlint-disable-next-line unicorn/no-useless-spread -- 通知中に購読を外して付け直すと Set を直接回す反復は付け直した listener を再訪して止まらない
-		for (const listener of [...listeners]) {
+		const subscribedAtStart = [...listeners];
+		for (const listener of subscribedAtStart) {
 			listener();
 		}
 	};
@@ -51,6 +51,23 @@ const withFolder = JSON.stringify(createFolder(EMPTY_STATE, "a", "Work"));
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 describe("createFolderStore", () => {
+	test("通知中に同じリスナーを購読し直しても同じ変更を二度通知しない", () => {
+		const host = fakeHost();
+		const store = createFolderStore();
+		store.attach(host.form);
+		let calls = 0;
+		const listener = () => {
+			calls += 1;
+			if (calls === 1) {
+				unsubscribe();
+				store.subscribe(listener);
+			}
+		};
+		const unsubscribe = store.subscribe(listener);
+		host.publish("ready", { state: withFolder });
+		expect(calls).toBe(1);
+	});
+
 	test("ホストの値を どの端末でも同じ状態として見せる", () => {
 		const host = fakeHost();
 		const store = createFolderStore();
