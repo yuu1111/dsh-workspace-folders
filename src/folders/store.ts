@@ -103,3 +103,5 @@ export function createFolderStore(): FolderStore {
 		},
 	};
 }
+
+export const store = createFolderStore();
