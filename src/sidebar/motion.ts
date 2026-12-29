@@ -5,22 +5,6 @@ const ROW_FADE_MS = 100;
 const ROW_GLIDE_MS = 200;
 
 /**
- * 行の位置と高さ
- */
-interface RowPosition {
-	top: number;
-	height: number;
-}
-
-/**
- * 節の高さを動かすアニメーションと その到達点
- */
-interface HeightMotion {
-	animation: Animation;
-	target: number;
-}
-
-/**
  * 動きを減らす設定か
  *
  * @returns 減らす設定なら true
@@ -49,46 +33,29 @@ function visualOffset(element: HTMLElement): number {
  * 行の動きと 見出しの追従を管理する
  */
 export function createRowMotion() {
-	let tree: HTMLElement | null = null;
-	let observer: MutationObserver | undefined;
-	let frame: number | undefined;
 	let armed = false;
-	let positions = new Map<HTMLElement, RowPosition>();
-	const animations = new Map<HTMLElement, Animation>();
-	const heightAnimations = new Map<HTMLElement, HeightMotion>();
 	const arm = () => {
 		armed = true;
 	};
+	let tree: HTMLElement | null = null;
+	let observer: MutationObserver | undefined;
+	let resize: ResizeObserver | undefined;
+	let positions: Map<HTMLElement, number> | undefined;
+	let heights = new WeakMap<Element, number>();
+	const animations = new Map<HTMLElement, Animation>();
+	const heightAnimations = new Map<HTMLElement, Animation>();
 	const stopHeight = (element: HTMLElement) => {
-		heightAnimations.get(element)?.animation.cancel();
+		heightAnimations.get(element)?.cancel();
 		heightAnimations.delete(element);
 	};
-	const stopAllHeights = () => {
-		for (const element of Array.from(heightAnimations.keys())) {
+	const stopAllHeights = (resume: boolean) => {
+		for (const element of heightAnimations.keys()) {
 			stopHeight(element);
+			if (resume && element.parentElement === tree) {
+				watch(element);
+			}
 		}
 	};
-	const measure = () =>
-		new Map<HTMLElement, RowPosition>(
-			Array.from(tree?.children ?? []).flatMap((element) => {
-				if (
-					!(element instanceof HTMLElement) ||
-					element.getClientRects().length === 0
-				) {
-					return [];
-				}
-				const target = heightAnimations.get(element)?.target;
-				return [
-					[
-						element,
-						{
-							top: element.offsetTop,
-							height: target ?? element.offsetHeight,
-						},
-					] as const,
-				];
-			}),
-		);
 	const animateEnter = (element: HTMLElement) => {
 		if (typeof element.animate !== "function") {
 			return;
@@ -130,123 +97,125 @@ export function createRowMotion() {
 		};
 	};
 	const animateHeight = (element: HTMLElement, from: number, to: number) => {
-		const active = heightAnimations.get(element);
-		const current =
-			active === undefined
-				? from
-				: Number.parseFloat(getComputedStyle(element).height);
-		active?.animation.cancel();
-		heightAnimations.delete(element);
-		if (typeof element.animate !== "function" || current === to) {
+		if (typeof element.animate !== "function") {
 			return;
 		}
+		resize?.unobserve(element);
 		const animation = element.animate(
 			[
-				{ height: `${current}px`, clipPath: "inset(0px)" },
+				{ height: `${from}px`, clipPath: "inset(0px)" },
 				{ height: `${to}px`, clipPath: "inset(0px)" },
 			],
 			{ duration: ROW_GLIDE_MS, easing: "ease-out" },
 		);
-		heightAnimations.set(element, { animation, target: to });
+		heightAnimations.set(element, animation);
 		animation.onfinish = () => {
-			if (heightAnimations.get(element)?.animation === animation) {
+			if (heightAnimations.get(element) === animation) {
 				heightAnimations.delete(element);
+				if (element.parentElement === tree) {
+					watch(element);
+				}
 			}
 		};
 	};
-	const followOwn = (
-		element: HTMLElement,
-		before: RowPosition | undefined,
-		now: RowPosition,
-	) => {
-		if (before === undefined) {
-			animateEnter(element);
-			return;
-		}
-		if (before.top !== now.top) {
-			animateGlide(element, before.top - now.top);
-		}
-	};
-	const followNative = (
-		element: HTMLElement,
-		before: RowPosition | undefined,
-		now: RowPosition,
-	) => {
-		if (before === undefined || before.height === now.height) {
-			return;
-		}
-		animateHeight(element, before.height, now.height);
-	};
-	const follow = (
-		own: boolean,
-		element: HTMLElement,
-		before: RowPosition | undefined,
-		now: RowPosition,
-	) => {
-		if (own) {
-			followOwn(element, before, now);
-			return;
-		}
-		if (!element.classList.contains("dwf-row")) {
-			followNative(element, before, now);
-		}
-	};
-	const cancelMeasure = () => {
-		if (frame !== undefined) {
-			cancelAnimationFrame(frame);
-			frame = undefined;
-		}
-	};
-	const sync = (own: boolean) => {
-		cancelMeasure();
-		observer?.takeRecords();
-		if (own) {
-			stopAllHeights();
-		}
-		const previous = positions;
-		positions = measure();
-		if (!armed || reducedMotion()) {
-			return;
-		}
-		for (const [element, now] of positions) {
-			follow(own, element, previous.get(element), now);
-		}
-		for (const element of previous.keys()) {
-			if (!positions.has(element)) {
-				animations.get(element)?.cancel();
-				animations.delete(element);
-				stopHeight(element);
+	const tops = () => {
+		const result = new Map<HTMLElement, number>();
+		for (const row of Array.from(tree?.children ?? [])) {
+			if (row instanceof HTMLElement && row.getClientRects().length !== 0) {
+				result.set(row, row.offsetTop);
 			}
 		}
+		return result;
+	};
+	const capture = () => {
+		if (tree && !reducedMotion()) {
+			positions = tops();
+		}
+	};
+	const sync = () => {
+		const previous = positions;
+		positions = undefined;
+		if (!previous || !tree || reducedMotion()) {
+			return;
+		}
+		stopAllHeights(true);
+		for (const [row, top] of tops()) {
+			const before = previous.get(row);
+			if (before === undefined) {
+				animateEnter(row);
+			} else if (before !== top) {
+				animateGlide(row, before - top);
+			}
+		}
+	};
+	const onResize = (entries: ResizeObserverEntry[]) => {
+		const reduced = !armed || reducedMotion();
+		for (const { target, borderBoxSize } of entries) {
+			if (
+				!(target instanceof HTMLElement) ||
+				target.parentElement !== tree ||
+				heightAnimations.has(target)
+			) {
+				continue;
+			}
+			const height = borderBoxSize[0]?.blockSize ?? target.offsetHeight;
+			const before = heights.get(target);
+			heights.set(target, height);
+			if (!reduced && before && height && before !== height) {
+				animateHeight(target, before, height);
+			}
+		}
+	};
+	const watch = (row: Node) => {
+		if (row instanceof HTMLElement && !row.classList.contains("dwf-row")) {
+			resize?.observe(row, { box: "border-box" });
+		}
+	};
+	const unwatch = (row: Node) => {
+		if (!(row instanceof HTMLElement)) {
+			return;
+		}
+		resize?.unobserve(row);
+		heights.delete(row);
+		animations.get(row)?.cancel();
+		animations.delete(row);
+		stopHeight(row);
 	};
 	const attach = (next: HTMLElement | null) => {
 		if (tree === next) {
 			return;
 		}
+		if (tree) {
+			tree.removeEventListener("pointerdown", arm, true);
+			tree.removeEventListener("keydown", arm, true);
+		}
+		armed = false;
+		heights = new WeakMap();
 		observer?.disconnect();
-		cancelMeasure();
-		tree?.removeEventListener("pointerdown", arm, true);
-		tree?.removeEventListener("keydown", arm, true);
+		resize?.disconnect();
+		positions = undefined;
 		for (const animation of animations.values()) {
 			animation.cancel();
 		}
 		animations.clear();
-		stopAllHeights();
+		stopAllHeights(false);
 		tree = next;
-		armed = false;
-		positions = measure();
-		if (tree === null) {
+		if (!tree) {
 			return;
 		}
 		tree.addEventListener("pointerdown", arm, true);
 		tree.addEventListener("keydown", arm, true);
-		observer = new MutationObserver(() => {
-			frame ??= requestAnimationFrame(() => {
-				frame = undefined;
-				sync(false);
-			});
+		resize = new ResizeObserver(onResize);
+		for (const row of Array.from(tree.children)) {
+			watch(row);
+		}
+		observer = new MutationObserver((records) => {
+			for (const record of records) {
+				record.removedNodes.forEach(unwatch);
+				record.addedNodes.forEach(watch);
+			}
 		});
-		observer.observe(tree, { childList: true, subtree: true });
+		observer.observe(tree, { childList: true });
 	};
-	return { attach, sync };
+	return { attach, capture, sync };
 }

@@ -34,10 +34,7 @@ export function quote(value: string): string {
  */
 function sectionSelector(workspaceId: string): string {
 	const key = quote(ROW_KEY_PREFIX + workspaceId);
-	return [
-		`${TREE_SELECTOR} > :has(> [data-row-key=${key}])`,
-		`${TREE_SELECTOR} > :has(> * > [data-row-key=${key}])`,
-	].join(",");
+	return `${TREE_SELECTOR} > :has(> [data-row-key=${key}],> * > [data-row-key=${key}])`;
 }
 
 /**

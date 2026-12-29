@@ -39,10 +39,7 @@ describe("layoutCss", () => {
 			"--dsh-workspace-indent:46px !important",
 		);
 		expect(css).toContain(
-			'[data-slot="sidebar.workspaces"] [role="tree"] > :has(> [data-row-key="workspace:a"])',
-		);
-		expect(css).toContain(
-			'[data-slot="sidebar.workspaces"] [role="tree"] > :has(> * > [data-row-key="workspace:a"])',
+			'[data-slot="sidebar.workspaces"] [role="tree"] > :has(> [data-row-key="workspace:a"],> * > [data-row-key="workspace:a"])',
 		);
 		expect(css).toContain("order:2;--dsh-workspace-indent:32px !important");
 		expect(css).toContain("display:flex;flex-direction:column");

@@ -148,9 +148,9 @@ div.dwf-folderMenu[data-anchor-side]{position-try-fallbacks:none;inset:auto;left
 .dwf-iconButton:hover{color:var(--dsw-alias-label-primary)}
 .dwf-headerButton{border-radius:var(--dsw-radius-sm);cursor:pointer;width:28px;height:28px;color:var(--dsw-alias-label-secondary);background:0 0;border:none;flex:none;justify-content:center;align-items:center;padding:0;display:inline-flex}
 .dwf-headerButton:hover{background:var(--dsw-alias-interactive-bg-hover)}
-:has(input[tabindex="0"]) > .dwf-headerButton{display:none}
-[role="tree"]:has(> .dwf-row[class*="dwf-drop-"]) > :not(.dwf-row)::before,[role="tree"]:has(> .dwf-row[class*="dwf-drop-"]) > :not(.dwf-row)::after{display:none !important}
-:has(> [role="tree"] > .dwf-row[class*="dwf-drop-"]) > span[aria-hidden="true"]{display:none !important}
+${SLOT_SELECTOR} > :first-child > :first-child:has(input[tabindex="0"]) > .dwf-headerButton{display:none}
+${SLOT_SELECTOR} [role="tree"]:has(> .dwf-row[class*="dwf-drop-"]) > :not(.dwf-row){&::before,&::after{display:none !important}}
+${SLOT_SELECTOR} :has(> [role="tree"] > .dwf-row[class*="dwf-drop-"]) > span[aria-hidden="true"]{display:none !important}
 .dwf-pickerModal{width:min(440px,100%);padding-bottom:0}
 .dwf-picker{display:flex;flex-direction:column;gap:8px;margin:0 -24px;min-inline-size:0;border:0;padding:0}
 .dwf-pickerSearch{margin:0 16px}
@@ -1369,10 +1369,14 @@ function SidebarView({ workspaces, ready, workspaceActivity }: SidebarProps) {
 	const css = useMemo(() => layoutCss(layout), [layout]);
 
 	const motion = useMemo(createRowMotion, []);
-	const ownChange = useRef(false);
 	const update = (change: (current: FolderState) => FolderState) => {
-		ownChange.current = true;
-		store.update(change);
+		store.update((current) => {
+			const next = change(current);
+			if (next !== current) {
+				motion.capture();
+			}
+			return next;
+		});
 	};
 
 	useLayoutEffect(() => {
@@ -1414,12 +1418,10 @@ function SidebarView({ workspaces, ready, workspaceActivity }: SidebarProps) {
 	);
 	useLayoutEffect(() => installStyle(ICON_TAG_ID, icons), [icons]);
 
+	useLayoutEffect(() => installStyle(LAYOUT_TAG_ID, css), [css]);
 	useLayoutEffect(() => {
-		const style = installStyle(LAYOUT_TAG_ID, css);
-		motion.sync(ownChange.current);
-		ownChange.current = false;
-		return style;
-	}, [css, motion]);
+		motion.sync();
+	});
 
 	const folderOfSection = (workspaceId: string): string =>
 		layout.sections.has(workspaceId)
