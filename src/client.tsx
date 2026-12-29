@@ -67,13 +67,7 @@ import {
 	IconGlyph,
 } from "./icons/icons";
 import { standaloneSvg } from "./icons/sprite";
-import {
-	type Activity,
-	folderActivities,
-	type SessionStatusFacts,
-	sessionActivity,
-	workspaceActivities,
-} from "./sidebar/activity";
+import { type Activity, folderActivities } from "./sidebar/activity";
 import { folderMenuPosition } from "./sidebar/folder-menu-position";
 import {
 	activityCss,
@@ -87,6 +81,13 @@ import {
 	SLOT_SELECTOR,
 } from "./sidebar/layout-css";
 import { createRowMotion } from "./sidebar/motion";
+import {
+	type OverlayProps,
+	type SidebarProps,
+	sameSidebar,
+	useSidebarProps,
+	type WorkspaceRow,
+} from "./sidebar/sources";
 
 /**
  * 常駐させる枠
@@ -210,58 +211,9 @@ const ICON_TAG_ID = "dsh-workspace-folders/icons.css";
 const ACTIVITY_TAG_ID = "dsh-workspace-folders/activity.css";
 
 /**
- * 状態が1つも無いときの対応 毎回同じ値を渡して描き直しを避ける
- */
-const NO_ACTIVITIES: ReadonlyMap<string, Activity> = new Map();
-
-/**
  * このプラグインが待つサービス
  */
 export const inject = ["slots"];
-
-/**
- * 純正のワークスペース1件の見え方
- */
-interface WorkspaceRow {
-	workspaceId: string;
-	title: string;
-	sessionIds?: readonly string[];
-}
-
-/**
- * 純正のセッション一覧のうち ここで読むもの
- */
-interface SessionList {
-	byId: Readonly<Record<string, { running?: boolean } | undefined>>;
-	projectionsBySession?: Readonly<
-		Record<
-			string,
-			| {
-					values?: {
-						subagentCatalog?: readonly { id: string }[] | undefined;
-					};
-			  }
-			| undefined
-		>
-	>;
-}
-
-/**
- * 浮き層の枠が配る props のうち ここで使うもの
- */
-interface OverlayProps {
-	useWorkspaces?: <T>(
-		selector: (snapshot: {
-			items: readonly WorkspaceRow[];
-			phase: string;
-			archivedSessionIds?: readonly string[];
-		}) => T,
-	) => T;
-	useSessions?: <T>(selector: (snapshot: SessionList) => T) => T;
-	useSessionStatus?: <T>(
-		selector: (snapshot: ReadonlyMap<string, SessionStatusFacts>) => T,
-	) => T;
-}
 
 /**
  * 開いているダイアログ
@@ -1193,148 +1145,9 @@ function closeShippedMenu(): void {
 	);
 }
 
-/**
- * 純正のワークスペースの一覧を読む
- *
- * @param useWorkspaces - 根の読み口 無い構成では undefined
- * @returns ワークスペースと 読み終えたか
- */
-function useWorkspaceRows(useWorkspaces: OverlayProps["useWorkspaces"]): {
-	rows: readonly WorkspaceRow[];
-	ready: boolean;
-	archived: readonly string[] | undefined;
-} {
-	const fallback = (
-		selector: (snapshot: {
-			items: readonly WorkspaceRow[];
-			phase: string;
-		}) => unknown,
-	) => selector({ items: [], phase: "pending" });
-	const read = (useWorkspaces ?? fallback) as NonNullable<
-		OverlayProps["useWorkspaces"]
-	>;
-	const items = read((snapshot) => snapshot.items);
-	const phase = read((snapshot) => snapshot.phase);
-	const archived = read((snapshot) => snapshot.archivedSessionIds);
-	return { rows: items, ready: phase === "ready", archived };
-}
-
-/**
- * 空の読み口 ui-session が無い構成で使う
- *
- * @param selector - 読む関数
- * @returns 何も無いときの値
- */
-function noSource<T>(selector: (snapshot: never) => T): T {
-	return selector(undefined as never);
-}
-
-/**
- * ワークスペースごとに 中のセッションの一番強い状態を読む
- *
- * @param props - 浮き層が配る読み口と ワークスペース
- * @returns 状態のあるワークスペースだけの対応
- */
-function useWorkspaceActivities({
-	useSessions,
-	useSessionStatus,
-	workspaces,
-	archived,
-}: {
-	useSessions: OverlayProps["useSessions"];
-	useSessionStatus: OverlayProps["useSessionStatus"];
-	workspaces: readonly WorkspaceRow[];
-	archived: readonly string[] | undefined;
-}): ReadonlyMap<string, Activity> {
-	const readSessions = (useSessions ?? noSource) as NonNullable<
-		OverlayProps["useSessions"]
-	>;
-	const readStatus = (useSessionStatus ?? noSource) as NonNullable<
-		OverlayProps["useSessionStatus"]
-	>;
-	const list = readSessions((snapshot) => snapshot as SessionList | undefined);
-	const statuses = readStatus(
-		(snapshot) =>
-			snapshot as ReadonlyMap<string, SessionStatusFacts> | undefined,
-	);
-	const archivedIds = useMemo(() => new Set(archived), [archived]);
-	return useMemo(() => {
-		if (list === undefined && statuses === undefined) {
-			return NO_ACTIVITIES;
-		}
-		const running = (id: string) =>
-			(statuses?.get(id)?.running ?? list?.byId[id]?.running) === true;
-		const activities = workspaceActivities(
-			workspaces,
-			archivedIds,
-			(sessionId) => {
-				const own = sessionActivity(
-					statuses?.get(sessionId),
-					list?.byId[sessionId]?.running,
-				);
-				if (own === "warning" || own === "ongoing") {
-					return own;
-				}
-				const children =
-					list?.projectionsBySession?.[sessionId]?.values?.subagentCatalog;
-				return children?.some((child) => running(child.id)) ? "ongoing" : own;
-			},
-		);
-		return activities.size === 0 ? NO_ACTIVITIES : activities;
-	}, [list, statuses, workspaces, archivedIds]);
-}
-
-function WorkspaceFolders({
-	useWorkspaces,
-	useSessions,
-	useSessionStatus,
-}: OverlayProps) {
-	const { rows: workspaces, ready, archived } = useWorkspaceRows(useWorkspaces);
-	const workspaceActivity = useWorkspaceActivities({
-		useSessions,
-		useSessionStatus,
-		workspaces,
-		archived,
-	});
-	return (
-		<FolderSidebar
-			workspaces={workspaces}
-			ready={ready}
-			workspaceActivity={workspaceActivity}
-		/>
-	);
-}
-
-interface SidebarProps {
-	workspaces: readonly Pick<WorkspaceRow, "workspaceId" | "title">[];
-	ready: boolean;
-	workspaceActivity: ReadonlyMap<string, Activity>;
-}
-
-function sameSidebar(previous: SidebarProps, next: SidebarProps): boolean {
-	const before = previous.workspaceActivity;
-	const after = next.workspaceActivity;
-	if (
-		previous.ready !== next.ready ||
-		before.size !== after.size ||
-		previous.workspaces.length !== next.workspaces.length
-	) {
-		return false;
-	}
-	if (before !== after) {
-		for (const [id, activity] of after) {
-			if (before.get(id) !== activity) {
-				return false;
-			}
-		}
-	}
-	return (
-		previous.workspaces === next.workspaces ||
-		next.workspaces.every(({ workspaceId, title }, index) => {
-			const row = previous.workspaces[index];
-			return row?.workspaceId === workspaceId && row.title === title;
-		})
-	);
+function WorkspaceFolders(props: OverlayProps) {
+	const sidebar = useSidebarProps(props);
+	return <FolderSidebar {...sidebar} />;
 }
 
 const FolderSidebar = memo(SidebarView, sameSidebar);

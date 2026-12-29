@@ -10,6 +10,31 @@ import {
 	sessionActivity,
 	workspaceActivities,
 } from "../src/sidebar/activity";
+import { createActivitySelector } from "../src/sidebar/activity-selector";
+
+describe("セッション購読", () => {
+	test("子の実行状態を反映し、無関係な通知では同じ表示を返す", () => {
+		const select = createActivitySelector(
+			[{ workspaceId: "w", sessionIds: ["parent"] }],
+			new Set(),
+			{ child: { running: true } },
+			{ parent: { values: { subagentCatalog: [{ id: "child" }] } } },
+		);
+		const first = select(undefined);
+		expect(first.get("w")).toBe("ongoing");
+		expect(select(new Map([["other", { completionUnread: true }]]))).toBe(
+			first,
+		);
+		const stopped = select(new Map([["child", { running: false }]]));
+		expect(stopped.size).toBe(0);
+		expect(first.get("w")).toBe("ongoing");
+		expect(
+			select(
+				new Map([["parent", { pendingInteraction: { kind: "question" } }]]),
+			).get("w"),
+		).toBe("warning");
+	});
+});
 
 describe("sessionActivity", () => {
 	test("応答待ちを実行中より 実行中を完了より優先する", () => {
