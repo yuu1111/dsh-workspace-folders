@@ -336,11 +336,24 @@ function readSectionIds(tree: HTMLElement): string[] {
 	return ids;
 }
 
+function observeSurface(observer: MutationObserver): HTMLElement | null {
+	observer.disconnect();
+	const slot = document.querySelector<HTMLElement>(SLOT_SELECTOR);
+	observer.observe(slot ?? document.body, { childList: true, subtree: true });
+	for (
+		let parent = slot?.parentElement;
+		parent;
+		parent = parent.parentElement
+	) {
+		observer.observe(parent, { childList: true });
+	}
+	return slot;
+}
+
 /**
  * 純正の一覧を探して追う
  *
- * サイドバーの開閉 検索 表示の切り替えで木は作り直されるため document の
- * 変化を監視し フレームごとに1回だけ探し直す
+ * 木だけの監視ではサイドバーごと差し替わったときに復帰できない
  *
  * @returns 今の姿
  */
@@ -348,14 +361,44 @@ function useSurface(): Surface {
 	const [surface, setSurface] = useState<Surface>(NO_SURFACE);
 	useEffect(() => {
 		let frame = 0;
+		let slot: HTMLElement | null = null;
+		const observer = new MutationObserver((records) => {
+			if (frame !== 0) {
+				return;
+			}
+			if (slot === null) {
+				if (
+					!records.some(({ addedNodes }) =>
+						Array.from(addedNodes).some(
+							(node) =>
+								node instanceof Element &&
+								(node.matches(SLOT_SELECTOR) ||
+									node.querySelector(SLOT_SELECTOR) !== null),
+						),
+					)
+				) {
+					return;
+				}
+			} else if (
+				slot.isConnected &&
+				!records.some(({ target }) => slot?.contains(target))
+			) {
+				return;
+			}
+			frame = requestAnimationFrame(scan);
+		});
 		const scan = () => {
 			frame = 0;
-			const slot = document.querySelector<HTMLElement>(SLOT_SELECTOR);
+			if (!slot?.isConnected) {
+				slot = observeSurface(observer);
+			}
 			let tree: HTMLElement | null = null;
+			let sectionIds: string[] = [];
 			for (const candidate of Array.from(
 				slot?.querySelectorAll<HTMLElement>('[role="tree"]') ?? [],
 			)) {
-				if (readSectionIds(candidate).length > 0) {
+				sectionIds = readSectionIds(candidate);
+				if (sectionIds.length > 0) {
 					tree = candidate;
 					break;
 				}
@@ -366,23 +409,16 @@ function useSurface(): Surface {
 				headerCandidate.querySelector("input") !== null
 					? headerCandidate
 					: null;
-			const sectionIds = tree === null ? [] : readSectionIds(tree);
 			setSurface((current) =>
 				current.tree === tree &&
 				current.header === header &&
-				current.sectionIds.join("\n") === sectionIds.join("\n")
+				current.sectionIds.length === sectionIds.length &&
+				sectionIds.every((id, index) => current.sectionIds[index] === id)
 					? current
 					: { tree, header, sectionIds },
 			);
 		};
-		const schedule = () => {
-			if (frame === 0) {
-				frame = requestAnimationFrame(scan);
-			}
-		};
 		scan();
-		const observer = new MutationObserver(schedule);
-		observer.observe(document.body, { childList: true, subtree: true });
 		return () => {
 			observer.disconnect();
 			cancelAnimationFrame(frame);
@@ -533,7 +569,7 @@ function HeadingRowView({
 	row: HeadingRow;
 	activity: Activity | undefined;
 	label: string;
-	menuItems: readonly MenuEntry[];
+	menuItems: () => readonly MenuEntry[];
 	onMenuSelect: (id: string) => void;
 	onToggle: () => void;
 	onDropWorkspace: (workspaceId: string) => void;
@@ -682,7 +718,7 @@ function HeadingRowView({
 					onClose={() => {
 						setMenuOpen(false);
 					}}
-					items={menuItems}
+					items={menuOpen ? menuItems() : []}
 					onSelect={(id) => {
 						setMenuOpen(false);
 						onMenuSelect(id);
@@ -1048,12 +1084,16 @@ function useWorkspaceMenu(tree: HTMLElement | null): WorkspaceMenu | null {
 				`[data-row-key^=${quote(ROW_KEY_PREFIX)}][class*="_menuOpen"]`,
 			);
 			const key = row?.getAttribute("data-row-key") ?? "";
+			if (key.length <= ROW_KEY_PREFIX.length) {
+				setMenu(null);
+				return;
+			}
 			const menus = document.body.querySelectorAll<HTMLElement>(
 				':scope > [role="menu"][data-menu-material] > [role="presentation"]',
 			);
 			const viewport = menus[menus.length - 1];
 			const next =
-				key.length > ROW_KEY_PREFIX.length && viewport !== undefined
+				viewport !== undefined
 					? { workspaceId: key.slice(ROW_KEY_PREFIX.length), viewport }
 					: null;
 			setMenu((current) =>
@@ -1268,9 +1308,13 @@ function WorkspaceFolders({
 		() => folderActivities(state, workspaceActivity),
 		[state, workspaceActivity],
 	);
-	useLayoutEffect(
-		() => installStyle(ACTIVITY_TAG_ID, activityCss(workspaceActivity)),
+	const activityRules = useMemo(
+		() => activityCss(workspaceActivity),
 		[workspaceActivity],
+	);
+	useLayoutEffect(
+		() => installStyle(ACTIVITY_TAG_ID, activityRules),
+		[activityRules],
 	);
 	const [dialog, setDialog] = useState<Dialog | null>(null);
 	const layout = useMemo(
@@ -1292,7 +1336,7 @@ function WorkspaceFolders({
 	}, [motion, tree]);
 
 	const glyphs = useRef<HTMLDivElement>(null);
-	const [svgs, setSvgs] = useState<ReadonlyMap<string, string>>(new Map());
+	const [svgs, setSvgs] = useState<ReadonlyMap<string, string>>();
 	useLayoutEffect(() => {
 		const map = new Map<string, string>();
 		for (const element of Array.from(
@@ -1313,7 +1357,7 @@ function WorkspaceFolders({
 				if (custom !== undefined) {
 					return { src: custom.src, tint: custom.tint === true };
 				}
-				const svg = svgs.get(value);
+				const svg = svgs?.get(value);
 				return svg === undefined
 					? undefined
 					: {
@@ -1510,7 +1554,7 @@ function WorkspaceFolders({
 								first={index === 0}
 								label={folder?.name ?? t.unassigned}
 								t={t}
-								menuItems={
+								menuItems={() =>
 									folder === undefined
 										? [
 												{
@@ -1571,13 +1615,15 @@ function WorkspaceFolders({
 			<span ref={iconTemplate} hidden>
 				<IconFolderCloseRegular />
 			</span>
-			<div ref={glyphs} hidden>
-				{DSH_ICONS.map((icon) => (
-					<span key={icon.value} data-icon={icon.value}>
-						<IconGlyph value={icon.value} size={16} />
-					</span>
-				))}
-			</div>
+			{svgs === undefined && (
+				<div ref={glyphs} hidden>
+					{DSH_ICONS.map((icon) => (
+						<span key={icon.value} data-icon={icon.value}>
+							<IconGlyph value={icon.value} size={16} />
+						</span>
+					))}
+				</div>
+			)}
 			<DialogView
 				dialog={dialog}
 				t={t}

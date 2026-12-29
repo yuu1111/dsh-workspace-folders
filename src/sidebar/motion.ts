@@ -51,6 +51,7 @@ function visualOffset(element: HTMLElement): number {
 export function createRowMotion() {
 	let tree: HTMLElement | null = null;
 	let observer: MutationObserver | undefined;
+	let frame: number | undefined;
 	let armed = false;
 	let positions = new Map<HTMLElement, RowPosition>();
 	const animations = new Map<HTMLElement, Animation>();
@@ -190,7 +191,15 @@ export function createRowMotion() {
 			followNative(element, before, now);
 		}
 	};
+	const cancelMeasure = () => {
+		if (frame !== undefined) {
+			cancelAnimationFrame(frame);
+			frame = undefined;
+		}
+	};
 	const sync = (own: boolean) => {
+		cancelMeasure();
+		observer?.takeRecords();
 		if (own) {
 			stopAllHeights();
 		}
@@ -215,6 +224,7 @@ export function createRowMotion() {
 			return;
 		}
 		observer?.disconnect();
+		cancelMeasure();
 		tree?.removeEventListener("pointerdown", arm, true);
 		tree?.removeEventListener("keydown", arm, true);
 		for (const animation of animations.values()) {
@@ -230,7 +240,12 @@ export function createRowMotion() {
 		}
 		tree.addEventListener("pointerdown", arm, true);
 		tree.addEventListener("keydown", arm, true);
-		observer = new MutationObserver(() => sync(false));
+		observer = new MutationObserver(() => {
+			frame ??= requestAnimationFrame(() => {
+				frame = undefined;
+				sync(false);
+			});
+		});
 		observer.observe(tree, { childList: true, subtree: true });
 	};
 	return { attach, sync };
