@@ -97,6 +97,9 @@ export function workspaceActivities(
 		for (const sessionId of workspace.sessionIds ?? []) {
 			if (!archived.has(sessionId)) {
 				strongest = strongerActivity(strongest, activityOf(sessionId));
+				if (strongest === "warning") {
+					break;
+				}
 			}
 		}
 		if (strongest !== undefined) {

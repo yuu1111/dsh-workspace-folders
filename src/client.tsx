@@ -21,6 +21,7 @@ import type {} from "@deepseek-ai/dsh-client-ui-renderer/client";
 import {
 	type CSSProperties,
 	type DragEvent,
+	memo,
 	type ReactNode,
 	useEffect,
 	useId,
@@ -71,7 +72,6 @@ import {
 	folderActivities,
 	type SessionStatusFacts,
 	sessionActivity,
-	strongerActivity,
 	workspaceActivities,
 } from "./sidebar/activity";
 import { folderMenuPosition } from "./sidebar/folder-menu-position";
@@ -1257,6 +1257,7 @@ function useWorkspaceActivities({
 		(snapshot) =>
 			snapshot as ReadonlyMap<string, SessionStatusFacts> | undefined,
 	);
+	const archivedIds = useMemo(() => new Set(archived), [archived]);
 	return useMemo(() => {
 		if (list === undefined && statuses === undefined) {
 			return NO_ACTIVITIES;
@@ -1265,38 +1266,29 @@ function useWorkspaceActivities({
 			(statuses?.get(id)?.running ?? list?.byId[id]?.running) === true;
 		const activities = workspaceActivities(
 			workspaces,
-			new Set(archived ?? []),
+			archivedIds,
 			(sessionId) => {
 				const own = sessionActivity(
 					statuses?.get(sessionId),
 					list?.byId[sessionId]?.running,
 				);
+				if (own === "warning" || own === "ongoing") {
+					return own;
+				}
 				const children =
-					list?.projectionsBySession?.[sessionId]?.values?.subagentCatalog ??
-					[];
-				return children.some((child) => running(child.id))
-					? strongerActivity(own, "ongoing")
-					: own;
+					list?.projectionsBySession?.[sessionId]?.values?.subagentCatalog;
+				return children?.some((child) => running(child.id)) ? "ongoing" : own;
 			},
 		);
 		return activities.size === 0 ? NO_ACTIVITIES : activities;
-	}, [list, statuses, workspaces, archived]);
+	}, [list, statuses, workspaces, archivedIds]);
 }
 
-/**
- * フォルダの見出しと 並びの CSS を純正の一覧へ足す
- *
- * @param props - 浮き層が配る props
- * @returns ポータルとダイアログ
- */
 function WorkspaceFolders({
 	useWorkspaces,
 	useSessions,
 	useSessionStatus,
 }: OverlayProps) {
-	const t = useMessages();
-	const state = useSyncExternalStore(store.subscribe, store.getSnapshot);
-	const { tree, header, sectionIds } = useSurface();
 	const { rows: workspaces, ready, archived } = useWorkspaceRows(useWorkspaces);
 	const workspaceActivity = useWorkspaceActivities({
 		useSessions,
@@ -1304,6 +1296,59 @@ function WorkspaceFolders({
 		workspaces,
 		archived,
 	});
+	return (
+		<FolderSidebar
+			workspaces={workspaces}
+			ready={ready}
+			workspaceActivity={workspaceActivity}
+		/>
+	);
+}
+
+interface SidebarProps {
+	workspaces: readonly Pick<WorkspaceRow, "workspaceId" | "title">[];
+	ready: boolean;
+	workspaceActivity: ReadonlyMap<string, Activity>;
+}
+
+function sameSidebar(previous: SidebarProps, next: SidebarProps): boolean {
+	const before = previous.workspaceActivity;
+	const after = next.workspaceActivity;
+	if (
+		previous.ready !== next.ready ||
+		before.size !== after.size ||
+		previous.workspaces.length !== next.workspaces.length
+	) {
+		return false;
+	}
+	if (before !== after) {
+		for (const [id, activity] of after) {
+			if (before.get(id) !== activity) {
+				return false;
+			}
+		}
+	}
+	return (
+		previous.workspaces === next.workspaces ||
+		next.workspaces.every(({ workspaceId, title }, index) => {
+			const row = previous.workspaces[index];
+			return row?.workspaceId === workspaceId && row.title === title;
+		})
+	);
+}
+
+const FolderSidebar = memo(SidebarView, sameSidebar);
+
+/**
+ * フォルダの見出しと 並びの CSS を純正の一覧へ足す
+ *
+ * @param props - 一覧に表示するワークスペースと状態
+ * @returns ポータルとダイアログ
+ */
+function SidebarView({ workspaces, ready, workspaceActivity }: SidebarProps) {
+	const t = useMessages();
+	const state = useSyncExternalStore(store.subscribe, store.getSnapshot);
+	const { tree, header, sectionIds } = useSurface();
 	const folderActivity = useMemo(
 		() => folderActivities(state, workspaceActivity),
 		[state, workspaceActivity],
